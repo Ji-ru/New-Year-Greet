@@ -94,8 +94,10 @@
       .gwrap{position:relative;margin:auto;width:min(86vw,350px,calc((100vh - 132px) * .74));perspective:900px;container-type:inline-size}
       .gwall{position:relative;border-radius:999px 999px 20px 20px/46cqw 46cqw 20px 20px;padding:15cqw 6cqw 7cqw;text-align:center;overflow:hidden;background:radial-gradient(circle at 50% 30%,#fff6f9 0,#ffd9e8 62%,#ffc3da 100%);box-shadow:0 0 0 5px #e8b866,0 0 0 9px #fff1d8,0 22px 44px rgba(10,0,20,.55),0 0 46px rgba(255,180,120,.35)}
       .gwall h2{margin:0;font:400 8.4cqw/1.1 'Cherry Bomb One',Nunito,sans-serif;color:#c2245f;text-shadow:0 2px 0 #fff}
-      .frames{display:grid;grid-template-columns:1fr 1fr;gap:4cqw 5cqw;margin:5cqw 1cqw 6cqw}
+      .frames{display:grid;grid-template-columns:repeat(6,1fr);gap:5cqw 3cqw;margin:5cqw 1cqw 6cqw}
       .frame{position:relative;margin:0;padding:2.4cqw;border-radius:2.6cqw;background:linear-gradient(135deg,#ffe9b0,#d9a045 45%,#fff0c4 60%,#c68a35);box-shadow:0 5px 10px rgba(120,20,70,.3);rotate:var(--r)}
+      .frame{grid-column:span 2}
+      .frame:nth-child(-n+2){grid-column:span 3}  /* two on top, three below */
       .frame img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:1.4cqw;background:#fff}
       .frame::before{content:'';position:absolute;left:50%;top:-3.4cqw;width:2.6cqw;height:2.6cqw;margin-left:-1.3cqw;border-radius:50%;background:#e8437c;box-shadow:0 1px 2px rgba(90,0,45,.4)}
       .gwall .candy{display:inline-flex;justify-content:center;text-decoration:none;padding:9px 22px;font-size:clamp(16px,6.2cqw,22px);white-space:nowrap;min-height:50px;box-sizing:border-box}
@@ -128,16 +130,16 @@
         .lay.gal{padding:12px 180px 12px 24px}
         .gwrap{width:min(46vw,calc((100vh - 54px) * .8))}
         .gwall{padding:11cqw 6cqw 5cqw}
-        .frames{margin:4cqw 7cqw 4cqw;gap:3cqw 5cqw}
+        .frames{margin:4cqw 7cqw 4cqw;gap:4cqw 3cqw}
         .gwall .candy{min-height:42px}
       }
     `;
     document.head.append(css);
     gal.className = 'lay gal'; gal.id = 'gal'; gal.hidden = true;
     gal.innerHTML = `<div class="gwrap" role="dialog" aria-label="Our little garden"><div class="gwall"><h2>Our little garden</h2><div class="frames"></div><a class="candy" id="galGo" target="_blank" rel="noopener noreferrer">See all our photos</a><p class="gmsg" id="galMsg" aria-live="polite"></p></div><i class="door l"></i><i class="door r"></i></div>`;
-    window.PHOTOS.slice(0, 4).forEach((p, n) => {
+    window.PHOTOS.slice(0, 5).forEach((p, n) => {
       const f = document.createElement('figure'), i = new Image();
-      f.className = 'frame'; f.style.setProperty('--n', n); f.style.setProperty('--r', [-3, 2.5, 2, -2.5][n] + 'deg');
+      f.className = 'frame'; f.style.setProperty('--n', n); f.style.setProperty('--r', [-3, 2.5, 2, -2.5, 3][n] + 'deg');
       i.src = p.src; i.alt = p.note; i.draggable = false; f.append(i); gal.querySelector('.frames').append(f);
     });
     document.body.append(gal);
