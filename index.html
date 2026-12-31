@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open for 2027, living Teddy</title>
+<meta name="claude:search" content="A 3D New Year 2027 greeting. Two taps: unwrap a pink gift on a small floating island and two teddy bears push the lid open, then they jump out with fireworks, confetti, music and a letter. A cute interactive surprise card with sound.">
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root{--cream:#fff5f8;--rose:#a81b4e;--ink:#5a1230;--pink:#ff7fa8}
+  html,body{margin:0;height:100%}
+  body{overflow:hidden;background:#2b0c38;color:var(--cream);font:500 17px/1.4 Nunito,'Trebuchet MS',sans-serif;-webkit-tap-highlight-color:transparent}
+  #stage{position:fixed;inset:0;background:radial-gradient(120% 62% at 50% 62%,#8a2b6b 0%,#4d1552 45%,#22082f 100%)}
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+  .top{position:fixed;left:20px;right:20px;top:max(22px,4vh);text-align:center;pointer-events:none;z-index:2}
+  h1{margin:0;font-family:'Yeseva One',Georgia,serif;font-weight:400;font-size:clamp(30px,min(9vw,6vh),54px);line-height:1.1;text-shadow:0 3px 18px rgba(20,0,30,.7);text-wrap:balance}
+  #title{padding:0 38px}
+  .sub{margin:8px 0 0;font-family:Caveat,cursive;font-weight:700;font-size:clamp(24px,7vw,34px);line-height:1.1;color:#ffd9a0;text-shadow:0 2px 10px rgba(20,0,30,.8);min-height:1.1em}
+  #fx,#confetti,#flash{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+  #fx{z-index:0;mix-blend-mode:screen}
+  #confetti{z-index:1}
+  #flash{z-index:4;opacity:0;background:radial-gradient(circle at 50% 60%,rgba(255,244,226,.95),rgba(255,160,200,.4) 38%,rgba(255,160,200,0) 72%)}
+  .ball{position:fixed;top:17px;z-index:6;width:42px;height:42px;min-height:0;padding:10px;background:radial-gradient(circle at 32% 26%,#ffd3e3 0 9%,#ff8fb8 24%,#e8437c 66%,#b81f5c 100%);color:#fff;box-shadow:0 5px 12px rgba(20,0,30,.45);transform-origin:50% -14px;animation:dangle 3.6s ease-in-out infinite}
+  #mute{right:11px}
+  #again{left:11px;animation-delay:-1.4s}
+  .ball:active{filter:brightness(.88)}
+  .ball::before{content:'';position:absolute;left:50%;top:-6px;width:14px;height:8px;margin-left:-7px;border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,#c9954a,#ffe3a6 45%,#c9954a)}
+  .ball::after{content:'';position:absolute;left:50%;top:-13px;width:5px;height:5px;margin-left:-5px;border:2px solid #f0c778;border-radius:50%}
+  .ball svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #mute .off{display:none}
+  #mute[aria-pressed="true"] .on{display:none}
+  #mute[aria-pressed="true"] .off{display:block}
+  #stage #fx,#stage #confetti{position:absolute}
+  #stage canvas:not(#fx):not(#sky):not(#confetti){position:relative;z-index:2}
+  /* a picture of the same scene, seen until the 3D is ready or if a phone cannot draw it */
+  #stage #pic{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;transition:opacity .4s;pointer-events:none}
+  #stage #pic.off{opacity:0}
+  #stage #sky{position:absolute;left:0;top:0}
+  #greet{font-family:'Cherry Bomb One',Nunito,sans-serif;font-weight:400;font-size:clamp(28px,min(8.5vw,5.8vh),62px);line-height:1.3;color:#fff;text-shadow:0 2px 0 #ff5f9e,0 4px 0 #d92f6c,0 6px 0 #9c1248,0 0 22px rgba(255,130,190,.8),0 8px 18px rgba(20,0,30,.6)}
+  #greet[hidden]{display:none}
+  #greet .row,#greet .word{display:block}
+  #greet .word{display:inline-block;white-space:nowrap}
+  #greet b{display:inline-block;font-weight:400;animation:letter .6s cubic-bezier(.3,1.7,.5,1) backwards,wave 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*85ms),calc(2.2s + var(--i)*90ms)}
+  #greet b.love{margin-left:.12em}
+  #greet b.love svg{display:block;width:.86em;height:.86em;margin-bottom:-.1em;overflow:visible;filter:drop-shadow(0 .06em 0 #b81f5c) drop-shadow(0 0 .25em rgba(255,111,165,.9))}
+  @keyframes letter{from{opacity:0;transform:translateY(.5em) scale(.2) rotate(-25deg)}}
+  @keyframes wave{0%,40%,100%{translate:0 0}20%{translate:0 -.09em}}
+  .in{animation:in .6s cubic-bezier(.3,1.5,.5,1) backwards}
+  @keyframes in{from{opacity:0;transform:translateY(16px) scale(.86)}}
+  .bar{position:fixed;left:12px;right:12px;bottom:max(22px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;flex-wrap:wrap;z-index:6}
+  button{min-height:56px;border:0;border-radius:999px;padding:0 28px;font:800 18px/1.1 Nunito,'Trebuchet MS',sans-serif;background:var(--cream);color:var(--ink);cursor:pointer;box-shadow:0 8px 22px rgba(20,0,30,.45)}
+  /* the big button: shiny pink like the gift, with snow on top */
+  .candy{position:relative;min-height:58px;padding:9px 30px 9px 24px;border-radius:24px;display:flex;align-items:center;gap:11px;font:400 22px/1.1 'Cherry Bomb One',Nunito,sans-serif;letter-spacing:.02em;color:#fff;text-shadow:0 2px 0 #a81b4e;background:linear-gradient(180deg,#ff86b1 0%,#f0508a 52%,#dd3672 100%);box-shadow:inset 0 -5px 9px rgba(150,15,70,.32),inset 0 0 0 2px rgba(255,214,230,.5),0 7px 0 #a01a50,0 17px 24px rgba(20,0,30,.45);animation:bob 2.4s ease-in-out infinite}
+  .candy:active{transform:translateY(6px);box-shadow:inset 0 -4px 8px rgba(150,15,70,.32),inset 0 0 0 2px rgba(255,214,230,.5),0 1px 0 #a01a50,0 6px 12px rgba(20,0,30,.45)}
+  .candy .snow{position:absolute;left:4px;right:4px;top:-9px;width:calc(100% - 8px);height:23px;filter:drop-shadow(0 2px 1px rgba(150,20,80,.3));pointer-events:none}
+  .candy:not([hidden]){animation:bob 2.4s ease-in-out infinite,in .6s cubic-bezier(.3,1.5,.5,1) backwards}
+  .candy .ic{width:28px;height:28px;margin-top:5px;overflow:visible}
+  .candy span{margin-top:5px}
+  .candy .ic g{display:none}
+  .candy[data-step="0"] .i0,.candy[data-step="1"] .i1,.candy[data-step="2"] .i2,.candy[data-step="3"] .i2{display:block}
+  @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -4px}}
+  /* the small buttons: paper gift tags, like the one on the box */
+  .tag{min-height:56px;height:56px;padding:0 10px 2px 6px;border:0 solid transparent;border-width:0 20px 0 44px;border-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22120%22%20height%3D%2256%22%20viewBox%3D%220%200%20120%2056%22%3E%3Cpath%20d%3D%22M34%203H106Q117%203%20117%2014V42Q117%2053%20106%2053H34L5%2031Q2%2028%205%2025Z%22%20fill%3D%22%23fffaf2%22%20stroke%3D%22%23d9a555%22%20stroke-width%3D%223.500%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2228%22%20r%3D%227%22%20fill%3D%22%23f3d9a6%22/%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2228%22%20r%3D%224.500%22%20fill%3D%22%236a2463%22/%3E%3C/svg%3E") 0 20 0 44 fill/0 20px 0 44px stretch;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 8px 10px rgba(20,0,30,.42));font:400 20px/1.1 'Cherry Bomb One',Nunito,sans-serif;color:#b81f5c;position:relative;transform-origin:-14px 50%;animation:dangle 3.2s ease-in-out infinite}
+  .tag:active{transform:scale(.95)}
+  .tag .string{position:absolute;left:-46px;top:-15px;width:46px;height:46px;overflow:visible;pointer-events:none}
+  @keyframes dangle{0%,100%{rotate:-2.2deg}50%{rotate:2.2deg}}
+  /* only for people who use a keyboard or a screen reader; everyone else taps the envelope */
+  #read:not(.show):not(:focus-visible){position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
+  button[hidden]{display:none}
+  @media (max-height:800px){.top{top:14px}h1{font-size:clamp(26px,min(8vw,5.4vh),44px)}button{min-height:50px}.bar{bottom:20px}}
+  /* photos: they fly behind Teddy, then stand in the snow */
+  .shots{position:absolute;z-index:1;left:0;right:0;bottom:max(20px,4.5vh);display:flex;justify-content:center;pointer-events:none}
+  .shots.down{z-index:3}
+  .shots[hidden]{display:none}
+  .shot{--w:min(20.4vw,16.5vh,140px);position:relative;flex:none;width:var(--w);min-height:0;margin:0 min(0px,-.55vw);padding:0;border-radius:0;background:none;box-shadow:none;opacity:0}
+  .shots.down .shot{pointer-events:auto}
+  /* on a phone the photos stand just above the letter button, so it does not cover their notes */
+  @media (max-width:520px) and (orientation:portrait){.shots{bottom:88px}}
+  .pol{position:relative;display:block;padding:6% 6% 0;background:#fffdf9;border-radius:3px;box-shadow:0 7px 14px rgba(40,0,45,.42);rotate:var(--tilt);animation:sway 3.4s ease-in-out infinite;animation-delay:calc(var(--n)*-.9s)}
+  .pol img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:2px;background:#ffd9e6}
+  .pol em{display:block;font:700 calc(var(--w)*.17)/1.5 Caveat,cursive;color:#5a1230;text-align:center;white-space:nowrap}
+  .pol::before{content:'';position:absolute;z-index:1;left:50%;top:calc(var(--w)*-.1);width:calc(var(--w)*.24);height:calc(var(--w)*.22);margin-left:calc(var(--w)*-.12);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M20 34C0 22 1 11 4 6.500 8 0 17 1 20 8c3-7 12-8 16-1.500C39 11 40 22 20 34z' fill='%23e8437c'/%3E%3Cpath d='M9 11c1-3 3-4.500 6-4' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 1px rgba(90,0,45,.35))}
+  @keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg) translateY(-2px)}}
+  #big{align-items:center;justify-content:center}
+  #bigPic{--w:min(80vw,56vh,460px);width:var(--w);min-height:0;padding:0;border-radius:0;background:none;box-shadow:none}
+  #bigPic .pol{--tilt:-2deg;animation:none;padding:5% 5% 0}
+  #bigPic .pol em{font-size:calc(var(--w)*.11)}
+  .lay{position:fixed;inset:0;z-index:5;display:flex;overflow-y:auto;overflow-x:hidden;padding:20px 24px 110px;box-sizing:border-box;background:rgba(34,8,47,.66)}
+  .lay[hidden]{display:none}
+  .note{position:relative;margin:auto;width:100%;max-width:440px}
+  .card{position:relative;background:#fffaf7;color:var(--ink);border-radius:20px;padding:30px 26px 40px;box-shadow:0 18px 40px rgba(10,0,20,.5);font-family:Caveat,cursive;font-weight:700}
+  .card .date{font:800 14px Nunito,sans-serif;text-align:right;color:var(--rose)}
+  .card h2{margin:6px 0 0;font:400 30px/40px 'Yeseva One',Georgia,serif;color:var(--rose)}
+  .card p{margin:10px 0 0;font-size:clamp(17px,min(5.4vw,2.5vh),22px);line-height:1.2}
+  @media (min-width:640px){.note{max-width:600px}.card p{font-size:clamp(18px,2.9vh,26px)}}
+  /* opening the letter */
+  #lay{transition:none}
+  .part{position:absolute;left:50%;top:50%;pointer-events:none}
+  .part svg{display:block;width:100%;height:100%;overflow:visible}
+  .fold{position:absolute;z-index:3;left:0;top:0;width:100%;height:100%;pointer-events:none}
+  .fold i{position:absolute;left:0;right:0;height:33.4%;background:linear-gradient(180deg,#fffaf7,#fff3f2);box-shadow:0 6px 18px rgba(40,0,40,.22)}
+  .fold i:nth-child(1){top:33.3%}
+  .fold i:nth-child(2){top:66.6%;border-radius:0 0 20px 20px;transform-origin:50% 0}
+  .fold i:nth-child(3){top:0;border-radius:20px 20px 0 0;transform-origin:50% 100%}
+  .puff{position:absolute;z-index:6;left:50%;top:50%;pointer-events:none}
+  .star{position:absolute;z-index:1;left:0;top:0;pointer-events:none}
+  .star svg{position:relative;display:block;width:30px;height:30px;filter:drop-shadow(0 0 9px rgba(255,226,140,.95));animation:twirl 1.6s linear infinite}
+  .star i{position:absolute;right:15px;top:12px;width:120px;height:6px;border-radius:6px;transform-origin:100% 50%;background:linear-gradient(90deg,rgba(255,236,170,0),rgba(255,244,205,.95))}
+  @keyframes twirl{to{transform:rotate(360deg)}}
+  .wish{position:absolute;z-index:3;left:50%;top:max(118px,21vh);transform:translateX(-50%);white-space:nowrap;pointer-events:none;font:700 clamp(28px,8.5vw,38px)/1.1 Caveat,cursive;color:#ffe9a8;text-shadow:0 2px 0 #7a1f55,0 0 16px rgba(60,0,50,.9),0 0 16px rgba(60,0,50,.9)}
+  .fl{position:absolute;display:block;background-size:300% 300%;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(90,18,48,.3))}
+  .flat{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);width:min(70vw,300px)}
+  /* a phone held sideways: headline and button on the left, photos on the right, the island gets the height */
+  @media (orientation:landscape) and (max-height:520px){
+    .top{left:10px;right:auto;width:28vw;top:50%;transform:translateY(-50%)}
+    h1{font-size:clamp(22px,4.2vw,36px)}
+    #title{padding:0}
+    .sub{font-size:clamp(20px,3.2vw,28px)}
+    #greet{font-size:clamp(22px,3.7vw,34px)}
+    .bar{left:10px;right:auto;width:28vw;bottom:14px}
+    .candy{min-height:50px;padding:7px 16px 7px 12px;gap:6px;font-size:clamp(15px,2.4vw,20px);white-space:nowrap}
+    .candy .ic{width:22px;height:22px}
+    .bar #close{position:fixed;right:16px;bottom:14px}
+    .shots:not([hidden]){display:grid;grid-template-columns:repeat(2,min(11.8vw,20vh,120px));justify-content:end;gap:6px 8px;padding-right:12px;bottom:12px}
+    .shot{--w:min(11.8vw,20vh,120px);margin:0}
+    .lay{padding:10px 180px 10px 24px}
+    .card{padding:14px 22px 18px}
+    .card h2{font-size:22px;line-height:28px;margin-left:34px}
+    .card p{margin-top:8px;font-size:19px;line-height:22px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"><img id="pic" src="scene-0.webp" alt="" draggable="false"></div>
+<div id="flash" aria-hidden="true"></div>
+<div class="top" id="top" aria-live="polite"><h1 id="title">Something for you, my girl</h1><p class="sub" id="sub">tap the gift</p><h1 id="greet" hidden></h1></div>
+<button type="button" id="mute" class="ball" aria-label="Turn sound off" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l5-4v14l-5-4H4z"></path><path class="on" d="M16 9c1.3 1.6 1.3 4.4 0 6M18.6 6.5c2.7 3 2.7 8 0 11"></path><path class="off" d="M16 9l5 6M21 9l-5 6"></path></svg></button>
+<button type="button" id="again" class="ball" aria-label="Wrap the gift again" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C8 7 6 3 8.500 2.500 11 2 12 7 12 7zM12 7c4 0 6-4 3.500-4.500C13 2 12 7 12 7z"></path></svg></button>
+<div class="bar">
+  <button type="button" class="candy" id="go" data-step="0">
+    <svg class="snow" viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13C2 5 11 1 22 3 34-1 48 0 58 3 72-1 88-1 100 2c14-3 30-3 43 0 12-3 27-3 37 0 11-1 19 4 17 11-1 6-9 7-13 2-3 6-12 7-16 1-4 9-17 10-22 1-5 5-13 4-16-1-6 6-17 6-21 0-4 8-16 9-21 1-5 5-14 5-17-1-5 9-19 9-24 0-5 5-14 4-17-1-5 6-13 5-16 0-4 5-11 4-11-3z" fill="#fff8f7"/><path d="M12 6C22 4 38 4 52 5M112 5c16-2 34-1 48 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+    <svg class="ic" viewBox="0 0 32 32" aria-hidden="true">
+      <g class="i0"><path d="M13 17 6 29l5-1 3 3 4-12zM19 17l7 12-5-1-3 3-4-12z" fill="#ffd9e6"/><path d="M16 14C10 3 1 4 2 12c1 7 9 7 14 3zM16 14C22 3 31 4 30 12c-1 7-9 7-14 3z" fill="#fff"/><circle cx="16" cy="14.500" r="4" fill="#ffd0e0"/></g>
+      <g class="i1"><rect x="5" y="16" width="22" height="14" rx="3" fill="#fff"/><path d="M14 16h4v14h-4z" fill="#ff9dc0"/><g style="display:block" transform="rotate(-13 16 9)"><rect x="3" y="6" width="26" height="7" rx="3" fill="#ffe9f1"/><path d="M14 6h4v7h-4z" fill="#ff9dc0"/></g></g>
+      <g class="i2"><circle cx="7.500" cy="9" r="5" fill="#ffd9e6"/><circle cx="24.500" cy="9" r="5" fill="#ffd9e6"/><circle cx="16" cy="17" r="12.500" fill="#fff"/><circle cx="11" cy="15" r="1.900" fill="#7a1f49"/><circle cx="21" cy="15" r="1.900" fill="#7a1f49"/><ellipse cx="16" cy="19" rx="2.300" ry="1.700" fill="#7a1f49"/><path d="M12.500 22c1.500 2 5.500 2 7 0" fill="none" stroke="#7a1f49" stroke-width="1.600" stroke-linecap="round"/><circle cx="8" cy="19.500" r="2" fill="#ff9dc0"/><circle cx="24" cy="19.500" r="2" fill="#ff9dc0"/></g>
+    </svg>
+    <span id="goText">Pull the ribbon</span>
+  </button>
+  <button type="button" class="tag" id="read" hidden>Read my letter<svg class="string" viewBox="0 0 46 46" aria-hidden="true"><path d="M31 43C20 33 6 26 9 13 12 2 27 4 27 17c0 10-2 17 4 26" fill="none" stroke="#e6b566" stroke-width="2.500" stroke-linecap="round"/></svg></button>
+  <button type="button" class="tag" id="close" hidden>Close letter<svg class="string" viewBox="0 0 46 46" aria-hidden="true"><path d="M31 43C20 33 6 26 9 13 12 2 27 4 27 17c0 10-2 17 4 26" fill="none" stroke="#e6b566" stroke-width="2.500" stroke-linecap="round"/></svg></button>
+</div>
+<div class="lay" id="lay" hidden>
+  <div class="note" role="dialog" aria-label="A letter for you" id="note">
+    <div class="card" id="card">
+      <div class="date">January 1, 2027</div>
+      <h2>To my baby princess,</h2>
+      <p style="--i:0">Thank you for making this year so enjoyable and sweet. You are my favorite part of every day.</p>
+      <p style="--i:1">For 2027 I wish for you to be able to handle what you're going through, you're a strong, independent, and brave girl, but it's okay to rely on others and find comfort in them to ease the burden you're carrying. Please know that you have your kuya and ate, me, and anyone you're comfortable sharing your problems and concerns. And also, I wish for us to continue like this and hopefully more than this.</p>
+      <p style="--i:2">Happy New Year to you and to your family, bussenggg. Cheers for another year for us to know each other more and hopefully court you soon ❤️ .</p>
+      <p style="--i:3">Your future suitor</p>
+    </div>
+  </div>
+</div>
+<div class="lay" id="big" role="dialog" aria-label="Photo" hidden><button type="button" id="bigPic" aria-label="Next photo"><span class="pol"><img id="bigImg" alt=""><em id="bigNote"></em></span></button></div>
+<script src="assets.js"></script>
+<script src="flowers.js"></script>
+<script src="photos.js"></script>
+<script src="bear.js"></script>
+<script src="three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script src="fx.js"></script>
+<script src="scenery.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
